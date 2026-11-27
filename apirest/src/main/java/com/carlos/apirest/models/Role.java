@@ -1,10 +1,14 @@
 package com.carlos.apirest.models;
 
 import jakarta.persistence.*;
+import lombok.Data;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 
+@Data
 @Entity
 @Table(name = "roles")
 public class Role {
@@ -25,8 +29,11 @@ public class Role {
     @Column(name= "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt = LocalDateTime.now();
 
-    @Column(name= "update_at", nullable = false, updatable = false)
+    @Column(name= "update_at", nullable = false)
     private LocalDateTime updateAt = LocalDateTime.now();
+
+    @OneToMany(mappedBy = "role", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<UserHasRoles> userHasRoles = new HashSet<>();
 
     public Role() {}
 
