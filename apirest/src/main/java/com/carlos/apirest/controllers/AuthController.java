@@ -1,10 +1,9 @@
 package com.carlos.apirest.controllers;
 
 import com.carlos.apirest.dto.user.CreateUserRequest;
-import com.carlos.apirest.dto.user.CreateUserResponse;
+import com.carlos.apirest.dto.user.UserResponse;
 import com.carlos.apirest.dto.user.LoginRequest;
 import com.carlos.apirest.dto.user.LoginResponse;
-import com.carlos.apirest.models.User;
 import com.carlos.apirest.services.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -26,7 +25,7 @@ public class AuthController {
     @PostMapping(value = "/register")
     public ResponseEntity<?> create(@RequestBody CreateUserRequest request){
         try {
-            CreateUserResponse user = userService.create(request);
+            LoginResponse user = userService.create(request);
             return ResponseEntity.status(HttpStatus.CREATED).body(user);
         } catch (RuntimeException e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(Map.of(

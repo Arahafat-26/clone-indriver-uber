@@ -1,10 +1,8 @@
 package com.carlos.apirest.services;
 
 import com.carlos.apirest.dto.role.RoleDTO;
-import com.carlos.apirest.dto.user.CreateUserRequest;
-import com.carlos.apirest.dto.user.CreateUserResponse;
-import com.carlos.apirest.dto.user.LoginRequest;
-import com.carlos.apirest.dto.user.LoginResponse;
+import com.carlos.apirest.dto.user.*;
+import com.carlos.apirest.dto.user.mapper.UserMapper;
 import com.carlos.apirest.models.Role;
 import com.carlos.apirest.models.User;
 import com.carlos.apirest.models.UserHasRoles;
@@ -17,7 +15,10 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
 import java.util.List;
 
 @Service
@@ -38,8 +39,11 @@ public class UserService {
     @Autowired
     private JwtUtil jwtUtil;
 
+    @Autowired
+    private UserMapper userMapper;
+
     @Transactional
-    public CreateUserResponse create(CreateUserRequest request) {
+    public LoginResponse create(CreateUserRequest request) {
         if (userRepository.existsByEmail(request.email)) {
             throw new RuntimeException("El correo ya esta registrado");
         }
@@ -59,20 +63,12 @@ public class UserService {
         UserHasRoles userHasRoles = new UserHasRoles(savedUser, clientRole);
         userHasRolesRepository.save(userHasRoles);
 
-        CreateUserResponse response = new CreateUserResponse();
-        response.setId(savedUser.getId());
-        response.setName(savedUser.getName());
-        response.setLastname(savedUser.getLastname());
-        response.setImage(savedUser.getImage());
-        response.setPhone(savedUser.getPhone());
-        response.setEmail(savedUser.getEmail());
-
+        String token = jwtUtil.generateToken(user);
         List<Role> roles = roleRepository.findAllByUserHasRoles_User_Id(savedUser.getId());
-        List<RoleDTO> rolesDTOS = roles.stream()
-                .map(role -> new RoleDTO(role.getId(), role.getName(), role.getImage(), role.getRoute()))
-                .toList();
 
-        response.setRoles(rolesDTOS);
+        LoginResponse response = new LoginResponse();
+        response.setToken("Bearer " + token);
+        response.setUser(userMapper.toUserResponse(user, roles));
 
         return response;
     }
@@ -87,47 +83,57 @@ public class UserService {
 
         String token = jwtUtil.generateToken(user);
         List<Role> roles = roleRepository.findAllByUserHasRoles_User_Id(user.getId());
-        List<RoleDTO> rolesDTOS = roles.stream()
-                .map(role -> new RoleDTO(role.getId(), role.getName(), role.getImage(), role.getRoute()))
-                .toList();
-
-        CreateUserResponse createUserResponse = new CreateUserResponse();
-        createUserResponse.setId(user.getId());
-        createUserResponse.setName(user.getName());
-        createUserResponse.setLastname(user.getLastname());
-        createUserResponse.setImage(user.getImage());
-        createUserResponse.setPhone(user.getPhone());
-        createUserResponse.setEmail(user.getEmail());
-        createUserResponse.setRoles(rolesDTOS);
 
         LoginResponse response = new LoginResponse();
         response.setToken("Bearer " + token);
-        response.setUser(createUserResponse);
+        response.setUser(userMapper.toUserResponse(user, roles));
 
         return response;
     }
 
     @Transactional
-    public CreateUserResponse findById(Long id) {
+    public UserResponse findById(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("El correo o contraseña no son validos"));
 
         List<Role> roles = roleRepository.findAllByUserHasRoles_User_Id(user.getId());
-        List<RoleDTO> rolesDTOS = roles.stream()
-                .map(role -> new RoleDTO(role.getId(), role.getName(), role.getImage(), role.getRoute()))
-                .toList();
 
-        CreateUserResponse createUserResponse = new CreateUserResponse();
-        createUserResponse.setId(user.getId());
-        createUserResponse.setName(user.getName());
-        createUserResponse.setLastname(user.getLastname());
-        createUserResponse.setImage(user.getImage());
-        createUserResponse.setPhone(user.getPhone());
-        createUserResponse.setEmail(user.getEmail());
-        createUserResponse.setRoles(rolesDTOS);
+        return userMapper.toUserResponse(user, roles);
+    }
 
-        return createUserResponse;
+    @Transactional
+    public UserResponse updateUserWithImage(Long id, UpdateUserRequest request) throws IOException {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("El correo o contraseña no son validos"));
 
+        if(request.getName() != null){
+            user.setName(request.getName());
+        }
+
+        if(request.getLastname() != null){
+            user.setLastname(request.getLastname());
+        }
+
+        if(request.getPhone() != null){
+            user.setPhone(request.getPhone());
+        }
+
+        if (request.getFile() != null && !request.getFile().isEmpty()) {
+            String uploadDir = "uploads/users/" + user.getId();
+            String fileName = request.getFile().getOriginalFilename();
+            String filePath = Paths.get(uploadDir, fileName).toString();
+
+            Files.createDirectories(Paths.get(uploadDir));
+            Files.copy(request.getFile().getInputStream(), Paths.get(filePath), StandardCopyOption.REPLACE_EXISTING);
+            user.setImage("/" + filePath.replace("\\", "/"));
+        }
+
+        userRepository.save(user);
+
+        List<Role> roles = roleRepository.findAllByUserHasRoles_User_Id(user.getId());
+
+
+        return userMapper.toUserResponse(user, roles);
     }
 
 }
