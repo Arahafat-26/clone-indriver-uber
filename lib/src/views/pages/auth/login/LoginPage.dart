@@ -18,6 +18,15 @@ class Loginpage extends ConsumerWidget {
           ),
         );
       }
+      if(next.auth != null){
+        final user = next.auth!.user;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Bienvenido ${user.name}'),
+            backgroundColor: Colors.lightGreen,
+          ),
+        );
+      }
     });
 
     final notifier = ref.read(loginProvider.notifier);
