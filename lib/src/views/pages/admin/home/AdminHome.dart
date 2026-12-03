@@ -36,6 +36,16 @@ class AdminHomePage extends ConsumerWidget {
               ),
             ),
             ListTile(
+              leading: const Icon(Icons.person, color: Colors.blue),
+              title: const Text(
+                "Perfil de usuario"
+              ),
+              onTap: () async {
+                Navigator.pop(context);
+                context.push('/profile/info');
+              },
+            ),
+            ListTile(
               leading: const Icon(Icons.change_circle, color: Colors.blue),
               title: const Text(
                 "Seleccionar Rol"

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_app_uber/src/views/providers/AuthSessionProvider.dart';
+import 'package:flutter_app_uber/src/views/widgets/DefaultImageUrl.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
@@ -73,20 +74,11 @@ class RolesPage extends ConsumerWidget {
                               )
                             ),
                             trailing: const Icon(Icons.arrow_forward_ios),
-                            leading: Image.network(
-                              role.image,
-                              width: 40,
-                              height: 40,
-                              fit: BoxFit.contain,
-                              errorBuilder: (context, error, StackTrace) {
-                                return Image.asset(
-                                  'assets/img/no_image.jpg',
-                                  width: 40,
-                                  height: 40,
-                                  fit: BoxFit.contain,
-                                );
-                              },
-                            ),
+                            leading: DefaultImageUrl(
+                              url: role.image,
+                              width: 50,
+                              height: 50,
+                            )
                           )
                         ),
                       ),

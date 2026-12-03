@@ -7,6 +7,8 @@ import 'package:flutter_app_uber/src/views/pages/auth/register/RegisterPage.dart
 import 'package:flutter_app_uber/src/views/pages/client/home/ClientHome.dart';
 import 'package:flutter_app_uber/src/views/pages/driver/home/DriverHome.dart';
 import 'package:flutter_app_uber/src/views/pages/main/MainPage.dart';
+import 'package:flutter_app_uber/src/views/pages/profile/info/ProfileInfoPage.dart';
+import 'package:flutter_app_uber/src/views/pages/profile/update/ProfileUpdatePage.dart';
 import 'package:flutter_app_uber/src/views/pages/roles/RolesPage.dart';
 import 'package:flutter_app_uber/src/views/providers/AuthSessionProvider.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -69,6 +71,14 @@ final goRouterProvider = Provider<GoRouter>((ref){
         path: '/driver/home',
         builder: (context, state) => const DriverHomePage()
         ),
+        GoRoute(
+        path: '/profile/info',
+        builder: (context, state) => const ProfileInfoPage()
+        ),
+        GoRoute(
+        path: '/profile/update',
+        builder: (context, state) => const ProfileUpdatePage()
+        ),        
     ]
   );
 });
